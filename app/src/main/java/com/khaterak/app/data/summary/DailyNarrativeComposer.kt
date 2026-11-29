@@ -1,22 +1,20 @@
 package com.khaterak.app.data.summary
 
+import com.khaterak.app.core.calendar.JalaliDate
+
 data class DailySignalsBundle(
     val calendarEvents: List<String> = emptyList(),
     val capturedPhotoUris: List<String> = emptyList(),
-    val photoPeopleHint: String? = null,
-    val listenedTrackTitle: String? = null,
-    val listenedArtist: String? = null,
-    val albumArtUri: String? = null,
-    val drivingMinutes: Int = 0,
-    val eveningPlaceHint: String? = null
+    val locationPlaceName: String? = null,
+    val listenedTrackTitle: String? = null
 )
 
 data class DailyDraftSuggestion(
     val generatedNarrative: String,
     val attachedPhotos: List<String>,
-    val musicTitle: String?,
-    val musicArtist: String?,
-    val albumArtUri: String?
+    val detectedEventsCount: Int,
+    val detectedLocation: String?,
+    val hasRealSignals: Boolean
 )
 
 class DailyNarrativeComposer {
@@ -24,41 +22,36 @@ class DailyNarrativeComposer {
     fun composeDraft(signals: DailySignalsBundle): DailyDraftSuggestion {
         val sentences = mutableListOf<String>()
 
-        val firstEvent = signals.calendarEvents.firstOrNull()
-        if (firstEvent != null && signals.eveningPlaceHint != null) {
-            sentences.add("امروز «$firstEvent» داشتی، شب هم که ${signals.eveningPlaceHint} بودی.")
-        } else if (firstEvent != null) {
-            sentences.add("امروز برنامه «$firstEvent» رو پشت سر گذاشتی.")
-        } else if (signals.eveningPlaceHint != null) {
-            sentences.add("امشب سری به ${signals.eveningPlaceHint} زدی.")
+        if (signals.calendarEvents.isNotEmpty()) {
+            val eventsText = if (signals.calendarEvents.size == 1) {
+                "امروز برنامه «${signals.calendarEvents.first()}» رو در تقویمت داشتی."
+            } else {
+                "امروز برنامه‌هایی مثل «${signals.calendarEvents.take(2).joinToString("» و «")}» رو پشت سر گذاشتی."
+            }
+            sentences.add(eventsText)
+        }
+
+        if (!signals.locationPlaceName.isNullOrBlank()) {
+            sentences.add("در محدوده «${signals.locationPlaceName}» حضور داشتی.")
         }
 
         if (signals.capturedPhotoUris.isNotEmpty()) {
-            val photoText = when {
-                signals.photoPeopleHint != null -> "یه عکس خوب هم از ${signals.photoPeopleHint} گرفتی."
-                signals.capturedPhotoUris.size == 1 -> "امروز یه لحظه قشنگ رو با دوربینت ثبت کردی."
-                else -> "امروز ${signals.capturedPhotoUris.size} تا عکس به یادگار گرفتی."
+            val countFa = JalaliDate.toPersianDigits(signals.capturedPhotoUris.size)
+            val photoText = if (signals.capturedPhotoUris.size == 1) {
+                "امروز یک عکس جدید هم در گالری ثبت کردی که می‌تونی به این خاطره ضمیمه کنی."
+            } else {
+                "امروز $countFa عکس به یادگار ثبت کردی؛ بهترین‌هاش رو برای موندگار شدن انتخاب کن."
             }
             sentences.add(photoText)
         }
 
-        val drivingPart = if (signals.drivingMinutes >= 30) "کلی هم رانندگی کردی" else null
-        val musicPart = if (signals.listenedArtist != null) {
-            if (signals.listenedTrackTitle != null) {
-                "به قطعه «${signals.listenedTrackTitle}» از ${signals.listenedArtist} گوش دادی"
-            } else {
-                "به ترانه‌های ${signals.listenedArtist} گوش دادی"
-            }
-        } else null
-
-        when {
-            drivingPart != null && musicPart != null -> sentences.add("$drivingPart و $musicPart.")
-            drivingPart != null -> sentences.add("$drivingPart.")
-            musicPart != null -> sentences.add("امروز $musicPart.")
+        if (!signals.listenedTrackTitle.isNullOrBlank()) {
+            sentences.add("قطعه «${signals.listenedTrackTitle}» هم همراه لحظه‌های امروزت بود.")
         }
 
-        val finalDraft = if (sentences.isEmpty()) {
-            "امروز هم گذشت؛ دوست داری کدوم لحظه‌اش رو برای همیشه نگه داری؟"
+        val hasSignals = sentences.isNotEmpty()
+        val finalDraft = if (!hasSignals) {
+            "امروز هنوز رویداد یا عکس جدیدی ثبت نشده یا مجوز دسترسی داده نشده؛ دوست داری کدوم لحظه امروز رو با قلم خودت بنویسی؟"
         } else {
             sentences.joinToString(" ")
         }
@@ -66,9 +59,9 @@ class DailyNarrativeComposer {
         return DailyDraftSuggestion(
             generatedNarrative = finalDraft,
             attachedPhotos = signals.capturedPhotoUris,
-            musicTitle = signals.listenedTrackTitle,
-            musicArtist = signals.listenedArtist,
-            albumArtUri = signals.albumArtUri
+            detectedEventsCount = signals.calendarEvents.size,
+            detectedLocation = signals.locationPlaceName,
+            hasRealSignals = hasSignals
         )
     }
 }

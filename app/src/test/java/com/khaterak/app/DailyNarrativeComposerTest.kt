@@ -10,23 +10,21 @@ import java.time.LocalDate
 class DailyNarrativeComposerTest {
 
     @Test
-    fun composeDraft_includesAllSignalsInPersian() {
+    fun composeDraft_usesRealCollectedSignals() {
         val composer = DailyNarrativeComposer()
         val draft = composer.composeDraft(
             DailySignalsBundle(
-                calendarEvents = listOf("جلسه با محمد"),
-                eveningPlaceHint = "هیأت",
-                capturedPhotoUris = listOf("uri1"),
-                photoPeopleHint = "دخترت",
-                drivingMinutes = 40,
-                listenedArtist = "علیرضا قربانی"
+                calendarEvents = listOf("جلسه کاری"),
+                capturedPhotoUris = listOf("content://media/1", "content://media/2"),
+                locationPlaceName = "بهشهر",
+                listenedTrackTitle = "سمفونی خرمشهر"
             )
         )
 
-        assertTrue(draft.generatedNarrative.contains("جلسه با محمد"))
-        assertTrue(draft.generatedNarrative.contains("هیأت"))
-        assertTrue(draft.generatedNarrative.contains("دخترت"))
-        assertTrue(draft.generatedNarrative.contains("علیرضا قربانی"))
+        assertTrue(draft.hasRealSignals)
+        assertTrue(draft.generatedNarrative.contains("جلسه کاری"))
+        assertTrue(draft.generatedNarrative.contains("بهشهر"))
+        assertTrue(draft.generatedNarrative.contains("سمفونی خرمشهر"))
     }
 
     @Test

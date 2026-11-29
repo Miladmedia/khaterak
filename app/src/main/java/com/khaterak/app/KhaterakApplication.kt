@@ -1,7 +1,10 @@
 package com.khaterak.app
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.khaterak.app.data.local.db.KhaterakDatabase
 
-@HiltAndroidApp
-class KhaterakApplication : Application()
+class KhaterakApplication : Application() {
+    val database: KhaterakDatabase by lazy {
+        KhaterakDatabase.getInstance(this)
+    }
+}

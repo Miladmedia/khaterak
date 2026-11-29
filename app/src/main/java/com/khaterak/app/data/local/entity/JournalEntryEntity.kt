@@ -15,8 +15,12 @@ data class JournalEntryEntity(
     val mood: String,
     val tagsCsv: String,
     val photoUrisCsv: String,
-    val attachedMusicTitle: String? = null,
-    val attachedMusicArtist: String? = null,
-    val attachedAlbumArtUri: String? = null,
-    val isLocked: Boolean = false
-)
+    val voiceMemoPath: String? = null,
+    val locationLabel: String? = null
+) {
+    fun getPhotoUriList(): List<String> =
+        photoUrisCsv.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun getTagList(): List<String> =
+        tagsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+}
