@@ -41,6 +41,7 @@ enum class BrowseMode(val title: String) {
     CALENDAR("تقویمی")
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseMemoriesScreen(
     entries: List<JournalEntryEntity>,

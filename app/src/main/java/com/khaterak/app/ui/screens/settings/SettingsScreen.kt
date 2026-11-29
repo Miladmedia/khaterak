@@ -24,6 +24,7 @@ import com.khaterak.app.data.local.datastore.UserSettings
 import com.khaterak.app.data.local.entity.JournalEntryEntity
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: UserSettings,
